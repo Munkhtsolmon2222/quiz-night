@@ -1,102 +1,12 @@
 import type { Question, Quiz } from "./types"
+import { fridayQuestions } from "./bank"
 
 export const builtInQuizzes: Quiz[] = [
   {
     id: "friday",
     title: "Friday Quiz",
-    blurb: "A mixed round for the room. Multiple choice and written answers.",
-    questions: [
-      {
-        id: "q1",
-        type: "mcq",
-        prompt: "Наранд хамгийн ойр гараг аль нь вэ?",
-        choices: ["Буд", "Сугар", "Дэлхий", "Ангараг"],
-        answer: 0,
-        seconds: 20,
-      },
-      {
-        id: "q2",
-        type: "text",
-        prompt: "Австралийн нийслэл юу вэ?",
-        accept: ["Канберра", "Canberra"],
-        seconds: 30,
-      },
-      {
-        id: "q3",
-        type: "mcq",
-        prompt: "Нэг байт хэдэн бит вэ?",
-        choices: ["4", "8", "16", "32"],
-        answer: 1,
-        seconds: 15,
-      },
-      {
-        id: "q4",
-        type: "text",
-        prompt: "HTTP гэж юу гэсэн үг вэ?",
-        accept: ["Гипертекст дамжуулах протокол", "Hypertext Transfer Protocol"],
-        seconds: 35,
-      },
-      {
-        id: "q5",
-        type: "mcq",
-        prompt: "Хамгийн том далай аль нь вэ?",
-        choices: ["Атлантын", "Энэтхэгийн", "Хойд мөсөн", "Номхон"],
-        answer: 3,
-        seconds: 20,
-      },
-      {
-        id: "q6",
-        type: "text",
-        prompt: "Алтны химийн тэмдэг юу вэ?",
-        accept: ["Au"],
-        seconds: 20,
-      },
-      {
-        id: "q7",
-        type: "mcq",
-        prompt: "Анхны iPhone хэдэн онд худалдаанд гарсан бэ?",
-        choices: ["2005", "2006", "2007", "2008"],
-        answer: 2,
-        seconds: 20,
-      },
-      {
-        id: "q8",
-        type: "text",
-        prompt: "Кофегоор нэрлэгдсэн програмчлалын хэл аль нь вэ?",
-        accept: ["Java", "Жава"],
-        seconds: 25,
-      },
-      {
-        id: "q9",
-        type: "mcq",
-        prompt: "Мона Лизаг хэн зурсан бэ?",
-        choices: ["Винсент ван Гог", "Леонардо да Винчи", "Пабло Пикассо", "Клод Моне"],
-        answer: 1,
-        seconds: 25,
-      },
-      {
-        id: "q10",
-        type: "text",
-        prompt: "Зургаан өнцөгт хэдэн талтай вэ?",
-        accept: ["6", "зургаа", "зургаан"],
-        seconds: 20,
-      },
-      {
-        id: "q11",
-        type: "mcq",
-        prompt: "Дэлхийн хамгийн хатуу байгалийн бодис юу вэ?",
-        choices: ["Ган", "Кварц", "Алмаз", "Обсидиан"],
-        answer: 2,
-        seconds: 20,
-      },
-      {
-        id: "q12",
-        type: "text",
-        prompt: "WWW гэж юу гэсэн үг вэ?",
-        accept: ["Дэлхийн өргөн сүлжээ", "World Wide Web"],
-        seconds: 30,
-      },
-    ],
+    blurb: "One hundred questions for the room.",
+    questions: fridayQuestions,
   },
 ]
 
