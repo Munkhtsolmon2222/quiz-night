@@ -105,17 +105,20 @@ function roomSnapshot(room, role) {
     }
   }
 
-  const correctIndex = question.type === "mcq" ? question.answer : null
-  const answerText =
-    question.type === "mcq"
+  const isHost = role === "host"
+  const showAnswer = isHost && (room.phase === "reveal" || room.phase === "results")
+  const correctIndex = showAnswer && question.type === "mcq" ? question.answer : null
+  const answerText = showAnswer
+    ? question.type === "mcq"
       ? (question.choices[question.answer] ?? "")
       : (question.accept?.[0] ?? "")
+    : null
 
   return {
     ...base,
     question: viewQuestion,
-    correctIndex: role === "host" || room.phase !== "question" ? correctIndex : null,
-    answerText: room.phase === "reveal" || room.phase === "results" ? answerText : null,
+    correctIndex,
+    answerText,
   }
 }
 

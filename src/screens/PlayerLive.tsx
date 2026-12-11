@@ -51,7 +51,6 @@ export function PlayerLive({
         <p className="kicker">{correct ? "Зөв" : "Буруу"}</p>
         <h1>{correct ? `+${you?.lastPoints ?? 0}` : "0"}</h1>
         <p className="lede">Нийт: {you?.score ?? 0}</p>
-        {room.answerText && <p className="hint">Хариулт: {room.answerText}</p>}
       </div>
     )
   }

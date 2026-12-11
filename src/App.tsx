@@ -64,18 +64,51 @@ export function App() {
     setBusy(true)
     setHostError("")
     const socket = getSocket()
-    socket.emit(
-      "host:create",
-      {
-        quizTitle: quiz.title,
-        questions: quiz.questions,
-        origin: window.location.origin,
-      },
-      (response: { ok?: boolean; error?: string }) => {
-        setBusy(false)
-        if (response?.error) setHostError(response.error)
-      },
-    )
+
+    const fail = (message: string) => {
+      setBusy(false)
+      setHostError(message)
+    }
+
+    const create = () => {
+      const timer = window.setTimeout(() => {
+        fail("Could not reach the live server. Deploy with Node (Railway/Render), not static hosting.")
+      }, 8000)
+      socket
+        .timeout(8000)
+        .emit(
+          "host:create",
+          {
+            quizTitle: quiz.title,
+            questions: quiz.questions,
+            origin: window.location.origin,
+          },
+          (err: Error | null, response?: { ok?: boolean; error?: string }) => {
+            window.clearTimeout(timer)
+            setBusy(false)
+            if (err) {
+              fail("Could not reach the live server. Deploy with Node (Railway/Render), not static hosting.")
+              return
+            }
+            if (response?.error) setHostError(response.error)
+          },
+        )
+    }
+
+    if (socket.connected) create()
+    else {
+      const onConnect = () => {
+        socket.off("connect_error", onError)
+        create()
+      }
+      const onError = () => {
+        socket.off("connect", onConnect)
+        fail("Could not reach the live server. Deploy with Node (Railway/Render), not static hosting.")
+      }
+      socket.once("connect", onConnect)
+      socket.once("connect_error", onError)
+      socket.connect()
+    }
   }, [])
 
   const joinRoom = useCallback((code: string, name: string) => {
