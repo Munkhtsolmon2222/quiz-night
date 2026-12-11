@@ -5,7 +5,7 @@ export const builtInQuizzes: Quiz[] = [
   {
     id: "friday",
     title: "Friday Quiz",
-    blurb: "One hundred harder questions for the room.",
+    blurb: "One hundred harder questions. Open a room and play on phones.",
     questions: fridayQuestions,
   },
 ]
