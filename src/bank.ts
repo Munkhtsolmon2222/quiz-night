@@ -1,7 +1,6 @@
 import type { Question } from "./types"
 
 type Mcq = { prompt: string; choices: string[]; answer: number }
-type Written = { prompt: string; accept: string[] }
 
 const multipleChoice: Mcq[] = [
   {
@@ -541,24 +540,13 @@ const multipleChoice: Mcq[] = [
   },
 ];
 
-export const fridayQuestions: Question[] = [
-  ...multipleChoice.map(
-    (row, index): Question => ({
-      id: `q${index + 1}`,
-      type: "mcq",
-      prompt: row.prompt,
-      choices: row.choices,
-      answer: row.answer,
-      seconds: 30,
-    }),
-  ),
-  ...written.map(
-    (row, index): Question => ({
-      id: `q${multipleChoice.length + index + 1}`,
-      type: "text",
-      prompt: row.prompt,
-      accept: row.accept,
-      seconds: 40,
-    }),
-  ),
-]
+export const fridayQuestions: Question[] = multipleChoice.map(
+  (row, index): Question => ({
+    id: `q${index + 1}`,
+    type: "mcq",
+    prompt: row.prompt,
+    choices: row.choices,
+    answer: row.answer,
+    seconds: 30,
+  }),
+)
