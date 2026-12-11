@@ -1,52 +1,142 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { currentPlayer, reduce, startGame, type Action } from "./game"
 import { builtInQuizzes } from "./quizzes"
 import { load, save } from "./storage"
-import { GameView } from "./screens/Game"
+import { getSocket } from "./socket"
+import { useRoom } from "./useRoom"
 import { Editor } from "./screens/Editor"
-import { Lobby } from "./screens/Lobby"
-import type { Persisted } from "./types"
+import { HostLobby } from "./screens/HostLobby"
+import { HostLive } from "./screens/HostLive"
+import { PlayerJoin } from "./screens/PlayerJoin"
+import { PlayerLive } from "./screens/PlayerLive"
+import type { Quiz } from "./types"
+
+function joinCodeFromPath(): string | null {
+  const match = window.location.pathname.match(/^\/join\/?([A-Za-z0-9]*)\/?$/)
+  if (!match) return null
+  return (match[1] || "").toUpperCase()
+}
+
+function isJoinPath() {
+  return window.location.pathname.startsWith("/join")
+}
 
 export function App() {
-  const [data, setData] = useState<Persisted>(() => load())
+  const joinMode = isJoinPath()
+  const initialCode = joinCodeFromPath() || ""
+  const [data, setData] = useState(() => load())
   const [editor, setEditor] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [hostError, setHostError] = useState("")
+  const [joinError, setJoinError] = useState("")
+  const [joined, setJoined] = useState(false)
+  const { room, ended, error, setError, setRoom, setEnded } = useRoom()
 
   useEffect(() => {
-    save(data)
+    save({ ...data, game: null, roster: [] })
   }, [data])
 
-  const dispatch = useCallback((action: Action) => {
-    setData((current) => (current.game ? { ...current, game: reduce(current.game, action) } : current))
-  }, [])
-
   useEffect(() => {
-    const game = data.game
-    if (!game && editor) {
+    if (joinMode) {
+      document.documentElement.lang = "mn"
+      document.title = "Нэгдэх · Асуултын үдэш"
+      return
+    }
+    if (editor) {
       document.documentElement.lang = "mn"
       document.title = "Асуулт бэлдэх · Асуултын үдэш"
       return
     }
-    if (!game) {
-      document.documentElement.lang = "en"
-      document.title = "Quiz Night"
-      return
+    document.documentElement.lang = "en"
+    document.title = room ? `${room.code} · Quiz Night` : "Quiz Night"
+  }, [joinMode, editor, room])
+
+  useEffect(() => {
+    if (error) {
+      if (joinMode) setJoinError(error)
+      else setHostError(error)
+      setError("")
     }
-    document.documentElement.lang = "mn"
-    if (game.phase === "results") {
-      document.title = "Дүн · Асуултын үдэш"
-      return
-    }
-    document.title = `${currentPlayer(game).name}-н ээлж · Асуултын үдэш`
-  }, [data.game, editor])
+  }, [error, joinMode, setError])
 
   const quizzes = useMemo(() => [...builtInQuizzes, ...data.customQuizzes], [data.customQuizzes])
 
-  if (data.game) {
+  const openRoom = useCallback((quiz: Quiz) => {
+    setBusy(true)
+    setHostError("")
+    const socket = getSocket()
+    socket.emit(
+      "host:create",
+      {
+        quizTitle: quiz.title,
+        questions: quiz.questions,
+        origin: window.location.origin,
+      },
+      (response: { ok?: boolean; error?: string }) => {
+        setBusy(false)
+        if (response?.error) setHostError(response.error)
+      },
+    )
+  }, [])
+
+  const joinRoom = useCallback((code: string, name: string) => {
+    setBusy(true)
+    setJoinError("")
+    const socket = getSocket()
+    socket.emit("player:join", { code, name }, (response: { ok?: boolean; error?: string }) => {
+      setBusy(false)
+      if (response?.error) {
+        setJoinError(response.error)
+        return
+      }
+      setJoined(true)
+      const clean = code.trim().toUpperCase()
+      if (window.location.pathname !== `/join/${clean}`) {
+        window.history.replaceState(null, "", `/join/${clean}`)
+      }
+    })
+  }, [])
+
+  const leaveHost = useCallback(() => {
+    getSocket().emit("host:end")
+    setRoom(null)
+    setEnded(false)
+    setHostError("")
+  }, [setRoom, setEnded])
+
+  if (joinMode) {
+    if (ended) {
+      return (
+        <div className="player-shell center">
+          <h1>Өрөө хаагдлаа</h1>
+          <p className="lede">Дахин QR уншуулаад ор.</p>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => {
+              setEnded(false)
+              setJoined(false)
+              setRoom(null)
+            }}
+          >
+            Дахин оролдох
+          </button>
+        </div>
+      )
+    }
+    if (room && joined) {
+      return (
+        <PlayerLive
+          room={room}
+          onAnswer={(index) => getSocket().emit("player:answer", { index })}
+        />
+      )
+    }
     return (
-      <GameView
-        game={data.game}
-        dispatch={dispatch}
-        onQuit={() => setData((current) => ({ ...current, game: null }))}
+      <PlayerJoin
+        initialCode={initialCode}
+        busy={busy}
+        error={joinError}
+        onJoin={joinRoom}
       />
     )
   }
@@ -74,20 +164,25 @@ export function App() {
     )
   }
 
+  if (room && !joinMode) {
+    return (
+      <HostLive
+        room={room}
+        onStart={() => getSocket().emit("host:start")}
+        onNext={() => getSocket().emit("host:next")}
+        onEnd={leaveHost}
+      />
+    )
+  }
+
   return (
-    <Lobby
-      roster={data.roster}
+    <HostLobby
       quizzes={quizzes}
       selectedQuizId={data.selectedQuizId}
-      onRoster={(roster) => setData((current) => ({ ...current, roster }))}
+      busy={busy}
+      error={hostError}
       onSelectQuiz={(selectedQuizId) => setData((current) => ({ ...current, selectedQuizId }))}
-      onStart={(quiz) =>
-        setData((current) => ({
-          ...current,
-          selectedQuizId: quiz.id,
-          game: startGame(quiz, current.roster),
-        }))
-      }
+      onOpenRoom={openRoom}
       onEdit={() => setEditor(true)}
     />
   )
