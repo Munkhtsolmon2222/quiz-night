@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { builtInQuizzes } from "./quizzes"
+import { builtInQuizzes, playableQuestions } from "./quizzes"
 import { load, save } from "./storage"
 import { getSocket } from "./socket"
 import { useRoom } from "./useRoom"
@@ -80,7 +80,7 @@ export function App() {
           "host:create",
           {
             quizTitle: quiz.title,
-            questions: quiz.questions,
+            questions: playableQuestions(quiz),
             origin: window.location.origin,
           },
           (err: Error | null, response?: { ok?: boolean; error?: string }) => {

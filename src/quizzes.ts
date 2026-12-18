@@ -1,12 +1,48 @@
 import type { Question, Quiz } from "./types"
 import { categoryMeta, fridayQuestions, questionsIn } from "./bank"
 
+export const MIXED_QUIZ_ID = "mixed"
+export const MIXED_SIZE = 100
+
+function shuffle<T>(items: readonly T[]): T[] {
+  const copy = [...items]
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const swap = copy[i]
+    copy[i] = copy[j]
+    copy[j] = swap
+  }
+  return copy
+}
+
+export function mixedRound(): Question[] {
+  const extras = new Set(
+    shuffle(categoryMeta.map((category) => category.id)).slice(0, MIXED_SIZE % categoryMeta.length),
+  )
+  const base = Math.floor(MIXED_SIZE / categoryMeta.length)
+  const picked = categoryMeta.flatMap((category) => {
+    const take = base + (extras.has(category.id) ? 1 : 0)
+    return shuffle(questionsIn(category.id)).slice(0, take)
+  })
+  return shuffle(picked).map((question, index) => ({ ...question, id: `mix-${index + 1}` }))
+}
+
+export function playableQuestions(quiz: Quiz): Question[] {
+  return quiz.id === MIXED_QUIZ_ID ? mixedRound() : quiz.questions
+}
+
 export const builtInQuizzes: Quiz[] = [
   {
     id: "friday",
     title: "All categories",
     blurb: "The full mix. Six categories, 600 questions.",
     questions: fridayQuestions,
+  },
+  {
+    id: MIXED_QUIZ_ID,
+    title: "Mixed",
+    blurb: "100 random questions from every category. A new mix each time you open a room.",
+    questions: mixedRound(),
   },
   ...categoryMeta.map((category) => ({
     id: category.id,

@@ -38,7 +38,9 @@ export function HostLobby({
           <h2 id="quiz-heading">Pick a category</h2>
           <p className="summary">
             {selected
-              ? `${selected.title}: ${selected.questions.length} questions. Players join after you open the room.`
+              ? selected.id === "mixed"
+                ? `Mixed: ${selected.questions.length} random questions from every category. A new mix each time you open a room.`
+                : `${selected.title}: ${selected.questions.length} questions. Players join after you open the room.`
               : "Pick a category."}
           </p>
           <button
