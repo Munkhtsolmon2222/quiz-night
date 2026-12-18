@@ -1,13 +1,19 @@
 import type { Question, Quiz } from "./types"
-import { fridayQuestions } from "./bank"
+import { categoryMeta, fridayQuestions, questionsIn } from "./bank"
 
 export const builtInQuizzes: Quiz[] = [
   {
     id: "friday",
-    title: "Friday Quiz",
-    blurb: "One hundred harder questions. Open a room and play on phones.",
+    title: "All categories",
+    blurb: "The full mix. Six categories, 600 questions.",
     questions: fridayQuestions,
   },
+  ...categoryMeta.map((category) => ({
+    id: category.id,
+    title: category.title,
+    blurb: category.blurb,
+    questions: questionsIn(category.id),
+  })),
 ]
 
 function asRecord(value: unknown): Record<string, unknown> | null {

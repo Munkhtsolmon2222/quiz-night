@@ -1,5 +1,8 @@
 import type { Quiz } from "../types"
 import { quizMeta } from "../format"
+import { builtInQuizzes } from "../quizzes"
+
+const builtInIds = new Set(builtInQuizzes.map((quiz) => quiz.id))
 
 export function HostLobby({
   quizzes,
@@ -32,11 +35,11 @@ export function HostLobby({
       </header>
       <div className="lobby-grid host-lobby-grid">
         <section className="panel" aria-labelledby="quiz-heading">
-          <h2 id="quiz-heading">Tonight's quiz</h2>
+          <h2 id="quiz-heading">Pick a category</h2>
           <p className="summary">
             {selected
-              ? `${selected.questions.length} questions. Players join after you open the room.`
-              : "Pick a quiz."}
+              ? `${selected.title}: ${selected.questions.length} questions. Players join after you open the room.`
+              : "Pick a category."}
           </p>
           <button
             type="button"
@@ -51,10 +54,10 @@ export function HostLobby({
               {error}
             </p>
           )}
-          <div className="quiz-list" role="listbox" aria-label="Quizzes">
+          <div className="quiz-list" role="listbox" aria-label="Categories">
             {quizzes.map((quiz) => {
               const pressed = quiz.id === selected?.id
-              const builtIn = quiz.id === "friday"
+              const builtIn = builtInIds.has(quiz.id)
               return (
                 <button
                   key={quiz.id}

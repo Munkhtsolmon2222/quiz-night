@@ -1,4 +1,8 @@
+import { extraQuestions } from "./extra"
+import type { QuizCategoryId } from "./extra/shape"
 import type { Question } from "./types"
+
+export type { QuizCategoryId }
 
 type Mcq = { prompt: string; choices: string[]; answer: number }
 
@@ -540,7 +544,39 @@ const multipleChoice: Mcq[] = [
   },
 ];
 
-export const fridayQuestions: Question[] = multipleChoice.map(
+const originalCategories: QuizCategoryId[] = [
+  "science", "technology", "science", "geography", "culture",
+  "science", "technology", "arts", "geography", "technology",
+  "science", "arts", "geography", "technology", "science",
+  "culture", "science", "geography", "technology", "arts",
+  "science", "culture", "science", "technology", "arts",
+  "geography", "science", "technology", "science", "geography",
+  "arts", "science", "technology", "arts", "geography",
+  "science", "technology", "math", "geography", "technology",
+  "science", "science", "geography", "technology", "science",
+  "arts", "math", "geography", "technology", "science",
+  "arts", "geography", "technology", "science", "geography",
+  "technology", "geography", "science", "math", "geography",
+  "technology", "geography", "science", "culture", "technology",
+  "geography", "arts", "science", "technology", "geography",
+  "arts", "science", "geography", "technology", "arts",
+  "science", "geography", "math", "science", "culture",
+  "geography", "technology", "science", "culture", "science",
+  "geography", "technology", "math", "arts", "geography",
+  "technology", "science", "geography", "culture", "science",
+  "geography", "technology", "science", "arts", "geography",
+]
+
+const tagged = [
+  ...multipleChoice.map((row, index) => {
+    const category = originalCategories[index]
+    if (!category) throw new Error(`Missing category for question ${index + 1}`)
+    return { ...row, category }
+  }),
+  ...extraQuestions,
+]
+
+export const fridayQuestions: Question[] = tagged.map(
   (row, index): Question => ({
     id: `q${index + 1}`,
     type: "mcq",
@@ -550,3 +586,16 @@ export const fridayQuestions: Question[] = multipleChoice.map(
     seconds: 30,
   }),
 )
+
+export const categoryMeta: { id: QuizCategoryId; title: string; blurb: string }[] = [
+  { id: "science", title: "Science", blurb: "100 questions on space, chemistry, biology, and the body." },
+  { id: "geography", title: "Geography", blurb: "100 questions on countries, capitals, oceans, and landmarks." },
+  { id: "technology", title: "Technology", blurb: "100 questions on computers, the web, and software." },
+  { id: "arts", title: "Arts", blurb: "100 questions on books, music, painting, and architecture." },
+  { id: "math", title: "Math", blurb: "100 questions on numbers, shapes, and a little binary." },
+  { id: "culture", title: "Culture", blurb: "100 questions on film, sport, food, and games." },
+]
+
+export function questionsIn(category: QuizCategoryId): Question[] {
+  return fridayQuestions.filter((_, index) => tagged[index].category === category)
+}
